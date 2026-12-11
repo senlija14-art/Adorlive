@@ -1,28 +1,27 @@
 
 import 'package:flutter/material.dart';
+
+import 'core/app_gate.dart';
 import 'core/supabase_config.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  String? startupError;
-
   try {
     await SupabaseConfig.initialize();
-  } catch (error) {
-    startupError = error.toString();
-  }
 
-  runApp(AdorLiveApp(startupError: startupError));
+    runApp(const AdorLiveApp());
+  } catch (error) {
+    runApp(
+      AdorLiveStartupError(
+        message: error.toString(),
+      ),
+    );
+  }
 }
 
 class AdorLiveApp extends StatelessWidget {
-  final String? startupError;
-
-  const AdorLiveApp({
-    super.key,
-    this.startupError,
-  });
+  const AdorLiveApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -40,92 +39,63 @@ class AdorLiveApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: startupError == null
-          ? const AdorHomePage()
-          : StartupErrorPage(error: startupError!),
+      home: const AppGate(),
     );
   }
 }
 
-class AdorHomePage extends StatelessWidget {
-  const AdorHomePage({super.key});
+class AdorLiveStartupError extends StatelessWidget {
+  final String message;
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(
-                Icons.graphic_eq_rounded,
-                size: 95,
-                color: Color(0xFF9147FF),
-              ),
-              SizedBox(height: 20),
-              Text(
-                'Ador Live',
-                style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 10),
-              Text(
-                'Connect • Talk • Make Friends',
-                style: TextStyle(color: Colors.white70),
-              ),
-              SizedBox(height: 25),
-              Text(
-                'Welcome to Ador Live!',
-                style: TextStyle(color: Color(0xFFB78AFF)),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class StartupErrorPage extends StatelessWidget {
-  final String error;
-
-  const StartupErrorPage({
+  const AdorLiveStartupError({
     super.key,
-    required this.error,
+    required this.message,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.cloud_off_rounded,
-                size: 65,
-                color: Colors.redAccent,
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark(),
+      home: Scaffold(
+        backgroundColor: const Color(0xFF100B1B),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.cloud_off,
+                    size: 65,
+                    color: Colors.redAccent,
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Ador Live',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  const Text(
+                    'Supabase connection is not ready.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  SelectableText(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
-              const Text(
-                'Supabase Connection Error',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              SelectableText(
-                error,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70),
-              ),
-            ],
+            ),
           ),
         ),
       ),
